@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A critical reading of Boris Cherny’s software singularity argument, with ten pitfalls, evidence on AI coding productivity, and a project time calculator.">
+<title>The software singularity, reconsidered</title>
+<style>
+:root{--paper:#faf9f4;--ink:#191d22;--quiet:#545951;--blue:#173fb7;--pale:#eaf0fc;--line:#cfcec4;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--head:65px}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--head) + 25px);-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);margin:0;font:400 19px/1.67 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:5px}
+::selection{background:#cad9ff;color:#151b33}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0}
+h1,h2,h3,h4{text-wrap:balance}
+svg{display:block;max-width:100%}
+button{background:none;border:0;padding:0}
+.wrap{width:min(1192px,89%);margin:auto}
+.skip{position:fixed;top:-6rem;left:16px;background:var(--paper);padding:9px 14px;z-index:30}
+.skip:focus{top:10px}
+.masthead{position:sticky;top:0;z-index:8;background:var(--paper);border-bottom:1px solid var(--line);font:500 14px var(--sans)}
+.bar,.brand,.tools,.tool{display:flex;align-items:center}
+.bar{height:var(--head);justify-content:space-between;gap:18px}
+.brand{gap:12px;font:650 16px var(--sans);letter-spacing:-.025em;color:var(--ink);text-decoration:none}
+.brand svg{width:32px;color:var(--blue)}
+.tools{gap:24px}
+.tool{gap:7px;min-height:44px;text-decoration:none;color:var(--ink)}
+.tool:hover{color:var(--blue)}
+.tool svg{width:17px;height:17px}
+.tools .print{border-left:1px solid var(--line);padding-left:22px;min-height:22px}
+.progress{position:absolute;bottom:-1px;height:2px;left:0;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(0)}
+.eyebrow,.secno,.mini,.date,.toc-title{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.115em;color:var(--blue)}
+.cover{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:14px;padding:clamp(43px,5vw,78px) 0 clamp(40px,5vw,72px);border-bottom:1.5px solid var(--ink)}
+.eyebrow,.secno{display:flex;align-items:center;gap:12px}
+.eyebrow:before,.secno:before{content:"";width:28px;height:2px;background:currentColor}
+h1{font:400 clamp(64px,7.3vw,101px)/.99 var(--serif);letter-spacing:-.057em;margin:25px 0}
+h1 em{font-weight:400;color:var(--blue);letter-spacing:-.058em}
+.deck{font:400 clamp(19px,1.7vw,23px)/1.45 var(--serif);letter-spacing:-.012em;max-width:505px;text-wrap:pretty}
+.date{display:flex;flex-wrap:wrap;gap:9px 16px;color:var(--quiet);font-weight:400;letter-spacing:.055em;margin-top:26px;font-size:11px}
+.date span+span:before{content:"/";margin-right:16px;color:var(--blue)}
+.art svg{width:100%;height:auto}
+.layout{display:grid;grid-template-columns:clamp(180px,20%,236px) minmax(0,724px);column-gap:clamp(48px,7vw,108px);align-items:start;padding:60px 0 82px}
+.toc{position:sticky;top:calc(var(--head) + 33px);font:400 14px/1.35 var(--sans)}
+.toc-title{margin-bottom:14px;color:var(--quiet)}
+.toc ol{padding:0;list-style:none}
+.toc a{display:flex;gap:16px;align-items:baseline;border-top:1px solid var(--line);color:var(--quiet);padding:13px 0;text-decoration:none}
+.toc a span{font:12px var(--mono);color:inherit}
+.toc a[aria-current],.toc a:hover{color:var(--blue)}
+.toc a[aria-current]{font-weight:650;border-color:var(--blue)}
+.toc .up{margin-top:13px;font-size:13px;border:0;gap:8px}
+.toc-small{display:none}
+main{min-width:0}
+section+section{margin-top:58px;padding-top:48px;border-top:1px solid var(--line)}
+h2{font:400 clamp(37px,4vw,52px)/1.09 var(--serif);letter-spacing:-.043em;margin:14px 0 24px}
+h3{font:400 clamp(27px,2.5vw,34px)/1.17 var(--serif);letter-spacing:-.028em;margin:38px 0 14px}
+h4{font:620 17px/1.4 var(--sans);margin:24px 0 9px}
+p{margin:0 0 1.03em;text-wrap:pretty}
+p:last-child{margin-bottom:0}
+.lead{font-size:1.18em;line-height:1.5;letter-spacing:-.012em}
+main strong{font-weight:700}
+main ul,main ol{margin:15px 0 23px;padding-left:1.3em}
+main li{padding-left:5px;margin-bottom:.32em}
+main li::marker{color:var(--blue)}
+.note{font:400 14px/1.55 var(--sans);color:var(--quiet);margin-top:12px}
+.pull{border-left:3px solid var(--blue);padding:0 0 0 25px;margin:32px 0;color:var(--blue);font:italic 400 clamp(24px,2.4vw,30px)/1.34 var(--serif);letter-spacing:-.019em;text-wrap:pretty}
+.pull footer{margin-top:12px;color:var(--quiet);font:400 13px/1.5 var(--sans);letter-spacing:0}
+table{width:100%;border-collapse:collapse;font:400 15px/1.5 var(--sans);font-variant-numeric:tabular-nums;margin:23px 0 28px;text-align:left}
+td,th{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+thead th{border-bottom:1.3px solid var(--ink);font-size:14px}
+td:last-child,th:last-child{padding-right:0}
+.numeric td:not(:first-child),.numeric thead th:not(:first-child){text-align:right}
+.eras td:first-child{white-space:nowrap;font-weight:600;color:var(--blue)}
+.pair td,.pair th{width:50%}
+.callout{margin:32px 0;padding:23px 27px;background:var(--pale)}
+.callout .mini{display:block;margin-bottom:12px}
+.cycle{font:500 16px/1.85 var(--sans);letter-spacing:-.01em}
+.cycle b{font:400 1.1em var(--sans);color:var(--blue);padding:0 5px;white-space:nowrap}
+.pitfall{margin-top:44px;border-top:1px solid var(--line);padding-top:35px}
+.pitfall h3{display:grid;grid-template-columns:1fr;gap:11px;margin:0 0 16px}
+.pitfall .mini{font-size:12px}
+.big-stat{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:30px;border-block:1px solid var(--line);padding:24px 0;margin:26px 0}
+.big-stat strong{font:400 70px/.98 var(--serif);letter-spacing:-.06em;color:var(--blue)}
+.big-stat figcaption{font:400 15px/1.5 var(--sans)}
+.figure{margin:30px 0;padding:26px 0 23px;border-block:1px solid var(--line);font:400 15px/1.48 var(--sans)}
+.figure figcaption,.model figcaption{font:625 17px/1.4 var(--sans);letter-spacing:-.012em;margin-bottom:20px}
+.chartrow{display:grid;grid-template-columns:124px minmax(0,1fr) 62px;align-items:center;gap:15px;margin:15px 0}
+.chartrow b{text-align:right;font-variant-numeric:tabular-nums;color:var(--blue)}
+.track{background:#e9e8e0;height:17px}
+.track i,.parts i{height:100%;background:var(--blue);display:block}
+.track i{width:var(--n)}
+.model{padding:28px;background:var(--pale);margin:30px 0;font:400 15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:1.15fr 1fr;gap:30px;margin-bottom:20px}
+.controls label{font-weight:550;display:flex;justify-content:space-between;gap:5px;margin-bottom:8px;align-items:baseline}
+output{color:var(--blue);font:600 16px var(--mono)}
+input[type=range]{width:100%;margin:0;accent-color:var(--blue);display:block;height:40px;cursor:pointer}
+select{width:100%;border:1px solid #9baed9;border-radius:4px;background:#fff;padding:7px;height:40px;font-size:16px}
+.legend{display:flex;gap:22px;color:#3e4b64;font-size:13px;margin-bottom:12px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;background:var(--blue)}
+.legend span+span i,.parts i:first-child{background:#6b7c9d}
+.modelrow{display:flex;justify-content:space-between}
+.parts{display:flex;background:#dde4f3;height:21px;margin:5px 0 15px}
+.parts i:first-child{width:60%}
+.parts i+i{width:40%}
+.modelresult{display:flex;align-items:center;gap:18px;border-top:1px solid #b7c6e1;margin-top:23px;padding-top:18px}
+.modelresult strong{font:400 44px/1 var(--serif);color:var(--blue);letter-spacing:-.04em}
+.model table{margin:21px 0 0;font-size:14px}
+.model td,.model th{border-color:#bdcce5;padding-block:9px}
+.model thead th{border-color:#8193b7}
+.model .selected{color:var(--blue);font-weight:700}
+.model .note{color:#435372}
+.math{padding:20px 0;border-block:1px solid var(--line);font-size:1.4em;letter-spacing:-.02em;text-align:center;margin:20px 0;color:var(--blue)}
+.math sup{font-size:.6em}
+.source-list{font:400 15px/1.5 var(--sans);padding:0!important;list-style:none;counter-reset:source}
+.source-list li{border-top:1px solid var(--line);display:grid;grid-template-columns:30px 1fr;gap:10px;padding:14px 0;margin:0;counter-increment:source}
+.source-list li:before{content:counter(source,decimal-leading-zero);font:12px/1.9 var(--mono);color:var(--quiet)}
+.source-list span{color:var(--quiet);display:block;font-size:13px;margin-top:3px}
+.verdict td:last-child{color:var(--blue);width:35%;font-weight:550}
+.endnote{margin:34px 0 0;padding-top:24px;border-top:2px solid var(--blue);color:var(--blue);font-size:1.48em;line-height:1.3;letter-spacing:-.02em}
+.end{border-top:1px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0 38px;font:500 14px/1.4 var(--sans)}
+.end a{white-space:nowrap}
+.js-only{display:none}
+.js .tools .print{display:flex}
+.js .controls{display:grid}
+</style>
+<style>
+@media (max-width:1010px){
+  .layout{grid-template-columns:166px minmax(0,1fr);gap:42px}
+  .toc a{gap:10px;font-size:13px}
+  h1{font-size:7.7vw}
+  .cover{grid-template-columns:1.18fr 1fr}
+  .date{font-size:10px;gap:7px 10px}.date span+span:before{margin-right:10px}
+}
+@media (max-width:860px){
+  :root{--head:58px}
+  .wrap{width:90%}
+  .layout{display:block;max-width:695px;padding:38px 0 58px}
+  .toc{display:none}
+  .toc-small{display:block;border-bottom:1px solid var(--line);font:500 15px/1.45 var(--sans)}
+  .toc-small summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;padding:15px 0}
+  .toc-small summary::-webkit-details-marker{display:none}
+  .toc-small summary:after{content:"+";color:var(--blue);font:400 20px/1 var(--mono)}
+  .toc-small[open] summary:after{content:"−"}
+  .toc-small nav{display:grid;grid-template-columns:1fr 1fr;padding-bottom:10px}
+  .toc-small a{padding:12px 6px 12px 0;text-decoration:none}
+  .cover{gap:0;grid-template-columns:1.2fr 1fr}
+  .deck{font-size:18px}
+  h1{margin:17px 0 20px}
+  .date{margin-top:20px}
+  .brand{font-size:15px;gap:9px}
+}
+@media (max-width:685px){
+  body{font-size:18px;line-height:1.6}
+  .cover{grid-template-columns:1fr;padding:35px 0 21px;gap:13px}
+  .art{width:min(79%,335px);margin:auto}
+  h1{font-size:clamp(45px,13.25vw,77px)}
+  .deck{font-size:19px;max-width:97%}
+  .date{font-size:10px;letter-spacing:.03em}
+  .eyebrow,.secno{font-size:11px}
+  .tools{font-size:13px;gap:10px}
+  .tools .print{padding-left:12px;min-height:32px}.print span{display:none}
+  .tool{gap:4px}.tool svg{width:16px}.brand svg{width:26px}
+  .layout{padding-top:32px}
+  .brand{font-size:14px}.bar{gap:8px}
+  .toc-small nav{grid-template-columns:1fr}
+  .toc-small a{border-top:1px solid var(--line)}
+  section+section{margin-top:42px;padding-top:34px}
+  .pitfall{margin-top:34px;padding-top:28px}
+  .big-stat{gap:18px}
+  .big-stat strong{font-size:56px}
+  .big-stat figcaption{font-size:14px}
+  .chartrow{gap:9px;grid-template-columns:94px minmax(0,1fr) 54px;font-size:14px}
+  .track{height:14px}
+  th,td,thead th{font-size:13.5px;line-height:1.45;padding:10px 8px 10px 0;overflow-wrap:anywhere}
+  .model,.callout{padding:20px 17px}
+  .modelresult{flex-wrap:wrap}.modelresult span{flex:1 1 130px}
+  .modelresult{gap:12px;font-size:14px}.modelresult strong{font-size:35px}
+  .controls{gap:12px;grid-template-columns:1fr}
+  .controls label{margin-bottom:0}
+  .controls select{margin:8px 0 0;height:44px}
+  .pull{padding-left:18px}
+  .math{font-size:1.22em}
+  .domain th,.domain td{width:33.33%}
+  .evidence td:first-child{width:35%}
+  .note{font-size:13.5px}
+}
+@media (max-width:380px){.brand{font-size:13px;gap:5px}.tools{font-size:12px}.tools .print{padding-left:8px}.tool svg{width:14px}.brand svg{width:22px}.date span+span:before{display:none}.date{flex-direction:column}.deck{font-size:18px}.model th,.model td{font-size:12.5px}.model{padding:17px 14px}.domain th,.domain td{font-size:12.5px}.big-stat{display:block}.big-stat figcaption{margin-top:12px}}
+@media screen and (max-width:365px){.tools .optional{display:none}.tool>span::first-letter{text-transform:uppercase}.brand,.tool{white-space:nowrap}.brand{font-size:12.5px}}
+@page{size:auto;margin:17mm 18mm}
+@media print{
+  :root{--paper:white;--ink:#16191d;--quiet:#444;--blue:#143591;--line:#c7c7c7}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{font-size:11.5pt;line-height:1.43}
+  .wrap{width:100%;max-width:none}.masthead,.skip,.end,.toc,.toc-small,.js .controls,.js .tools .print{display:none}
+  .layout{display:block;padding:22pt 0 0}
+  .cover{grid-template-columns:1.2fr 1fr;gap:10px;padding:0 0 19pt;break-inside:avoid}
+  .art{width:100%}h1{font-size:39pt;margin:12pt 0}.deck{font-size:13pt}.date{font-size:7.5pt;margin-top:10pt}
+  .eyebrow,.secno,.mini,.pitfall .mini{font-size:8.5pt}
+  section+section,.pitfall{margin-top:20pt;padding-top:15pt}
+  h2{font-size:25pt;margin:6pt 0 12pt}h3{font-size:18pt;margin:17pt 0 8pt}h4{font-size:12pt}
+  h2,h3,h4,.secno,.mini,.pitfall h3,.eyebrow{break-after:avoid;page-break-after:avoid}
+  .pitfall h3{display:block}.pitfall h3 span{display:block;margin-bottom:4pt}
+  p,li{orphans:3;widows:3}
+  p{margin-bottom:9pt}
+  .pull,.endnote{font-size:15pt;line-height:1.3}
+  .callout,.figure,.model,.big-stat,.pull,.math,.endnote,table,li,figure{break-inside:avoid;page-break-inside:avoid}
+  table,.callout,.figure,.model,.big-stat,.pull,.math{margin-block:12pt}
+  .figure,.big-stat{padding-block:12pt}.model,.callout{padding:14pt}.big-stat strong{font-size:40pt}
+  td,th,thead th,.model td,.model th{font-size:9.5pt;padding-block:5pt}
+  .figure,.model,.model .note,.note,.cycle,.big-stat figcaption,.source-list,.source-list span{font-size:9.5pt}
+  .model figcaption,.figure figcaption{font-size:11pt;margin-bottom:9pt}
+  #sources{break-before:page;padding-top:0;border:0;margin:0}.source-list li{padding-block:5pt}
+  .source-list a:after{display:block;content:attr(href);font:8pt/1.4 var(--sans);color:var(--quiet);overflow-wrap:anywhere;margin-top:2pt}
+  .source-list span{display:none}a{text-decoration:none}
+}
+</style>
+</head>
+<body id="top">
+<a href="#article" class="skip">Skip to the article</a>
+<header class="masthead">
+  <div class="bar wrap">
+    <a href="#top" class="brand"><svg aria-hidden="true" viewBox="0 0 36 30" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m11 6-8 9 8 9M25 6l8 9-8 9M21 2l-6 26"/></svg>Software engineering</a>
+    <div class="tools">
+      <a class="tool" href="https://borischerny.com/ai/2026/12/21/software-singularity.html" target="_blank" rel="noopener noreferrer"><span><span class="optional">Original </span>essay</span><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+      <button class="tool print js-only" type="button" aria-label="Print this article" id="print"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M5 6V2h10v4M5 14H2V6h16v8h-3"/><path d="M5 11h10v7H5zM14 8.5h2"/></svg><span>Print</span></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true" id="progress"></div>
+</header>
+<div class="wrap">
+  <header class="cover">
+    <div>
+      <div class="eyebrow">A critical reading</div>
+      <h1>The software<br>singularity,<br><em>reconsidered</em></h1>
+      <p class="deck">Boris Cherny argues that software is becoming faster to build than to plan. How much of that speed reaches the people who use it?</p>
+      <div class="date"><span>Original essay · Dec 21, 2026</span><span id="readtime">13 min read</span></div>
+    </div>
+    <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" fill="none" aria-hidden="true">
+<g stroke="#96968d" stroke-width=".85"><path d="M44 240H516 M280 26V454" stroke-dasharray="2 6"/><circle cx="280" cy="240" r="194" stroke-dasharray="2 6"/>
+<path d="M44 49h12m-6-6v12M504 49h12m-6-6v12M44 431h12m-6-6v12M504 431h12m-6-6v12"/></g>
+<g transform="translate(280 240) rotate(-32)" stroke="#2049bf" stroke-width="1.12">
+<ellipse rx="95.9" ry="53.8" transform="translate(159.0 0.0) rotate(19.7)"/>
+<ellipse rx="97.8" ry="54.0" transform="translate(158.9 4.8) rotate(22.6)"/>
+<ellipse rx="99.6" ry="54.0" transform="translate(158.6 9.6) rotate(25.5)"/>
+<ellipse rx="101.4" ry="53.9" transform="translate(158.0 14.3) rotate(28.5)"/>
+<ellipse rx="103.2" ry="53.7" transform="translate(157.2 19.1) rotate(31.6)"/>
+<ellipse rx="104.9" ry="53.4" transform="translate(156.2 23.8) rotate(34.8)"/>
+<ellipse rx="106.6" ry="52.9" transform="translate(155.0 28.5) rotate(38.0)"/>
+<ellipse rx="108.2" ry="52.3" transform="translate(153.6 33.1) rotate(41.2)"/>
+<ellipse rx="109.7" ry="51.7" transform="translate(151.9 37.7) rotate(44.5)"/>
+<ellipse rx="111.1" ry="50.9" transform="translate(150.1 42.3) rotate(47.8)"/>
+<ellipse rx="112.5" ry="50.0" transform="translate(148.0 46.8) rotate(51.2)"/>
+<ellipse rx="113.7" ry="49.1" transform="translate(145.7 51.2) rotate(54.6)"/>
+<ellipse rx="114.9" ry="48.1" transform="translate(143.3 55.5) rotate(58.0)"/>
+<ellipse rx="115.9" ry="47.1" transform="translate(140.6 59.8) rotate(61.4)"/>
+<ellipse rx="116.9" ry="46.0" transform="translate(137.7 64.0) rotate(64.8)"/>
+<ellipse rx="117.7" ry="44.9" transform="translate(134.6 68.1) rotate(68.2)"/>
+<ellipse rx="118.4" ry="43.8" transform="translate(131.4 72.1) rotate(71.6)"/>
+<ellipse rx="119.0" ry="42.6" transform="translate(127.9 76.0) rotate(75.0)"/>
+<ellipse rx="119.5" ry="41.5" transform="translate(124.3 79.8) rotate(78.3)"/>
+<ellipse rx="119.9" ry="40.5" transform="translate(120.5 83.5) rotate(81.7)"/>
+<ellipse rx="120.1" ry="39.4" transform="translate(116.6 87.1) rotate(84.9)"/>
+<ellipse rx="120.3" ry="38.5" transform="translate(112.4 90.5) rotate(88.2)"/>
+<ellipse rx="120.3" ry="37.6" transform="translate(108.1 93.8) rotate(91.4)"/>
+<ellipse rx="120.2" ry="36.8" transform="translate(103.7 97.0) rotate(94.5)"/>
+<ellipse rx="120.0" ry="36.0" transform="translate(99.1 100.1) rotate(97.6)"/>
+<ellipse rx="119.7" ry="35.4" transform="translate(94.4 103.0) rotate(100.6)"/>
+<ellipse rx="119.3" ry="34.9" transform="translate(89.6 105.8) rotate(103.5)"/>
+<ellipse rx="118.8" ry="34.5" transform="translate(84.6 108.4) rotate(106.3)"/>
+<ellipse rx="118.1" ry="34.2" transform="translate(79.5 110.9) rotate(109.1)"/>
+<ellipse rx="117.4" ry="34.0" transform="translate(74.3 113.2) rotate(111.8)"/>
+<ellipse rx="116.7" ry="34.0" transform="translate(69.0 115.3) rotate(114.4)"/>
+<ellipse rx="115.8" ry="34.1" transform="translate(63.6 117.3) rotate(116.9)"/>
+<ellipse rx="114.8" ry="34.3" transform="translate(58.1 119.2) rotate(119.3)"/>
+<ellipse rx="113.8" ry="34.6" transform="translate(52.5 120.8) rotate(121.6)"/>
+<ellipse rx="112.8" ry="35.1" transform="translate(46.9 122.3) rotate(123.9)"/>
+<ellipse rx="111.7" ry="35.7" transform="translate(41.2 123.6) rotate(126.0)"/>
+<ellipse rx="110.5" ry="36.3" transform="translate(35.4 124.8) rotate(128.0)"/>
+<ellipse rx="109.3" ry="37.1" transform="translate(29.6 125.8) rotate(130.0)"/>
+<ellipse rx="108.1" ry="38.0" transform="translate(23.7 126.6) rotate(131.8)"/>
+<ellipse rx="106.8" ry="38.9" transform="translate(17.8 127.2) rotate(133.6)"/>
+<ellipse rx="105.6" ry="39.9" transform="translate(11.9 127.6) rotate(135.2)"/>
+<ellipse rx="104.3" ry="40.9" transform="translate(5.9 127.9) rotate(136.8)"/>
+<ellipse rx="103.0" ry="42.0" transform="translate(0.0 128.0) rotate(138.3)"/>
+<ellipse rx="101.8" ry="43.1" transform="translate(-5.9 127.9) rotate(139.7)"/>
+<ellipse rx="100.5" ry="44.2" transform="translate(-11.9 127.6) rotate(141.1)"/>
+<ellipse rx="99.3" ry="45.4" transform="translate(-17.8 127.2) rotate(142.3)"/>
+<ellipse rx="98.2" ry="46.5" transform="translate(-23.7 126.6) rotate(143.5)"/>
+<ellipse rx="97.0" ry="47.5" transform="translate(-29.6 125.8) rotate(144.7)"/>
+<ellipse rx="95.9" ry="48.6" transform="translate(-35.4 124.8) rotate(145.8)"/>
+<ellipse rx="94.9" ry="49.5" transform="translate(-41.2 123.6) rotate(146.8)"/>
+<ellipse rx="93.9" ry="50.4" transform="translate(-46.9 122.3) rotate(147.8)"/>
+<ellipse rx="93.0" ry="51.2" transform="translate(-52.5 120.8) rotate(148.7)"/>
+<ellipse rx="92.2" ry="52.0" transform="translate(-58.1 119.2) rotate(149.7)"/>
+<ellipse rx="91.4" ry="52.6" transform="translate(-63.6 117.3) rotate(150.6)"/>
+<ellipse rx="90.7" ry="53.1" transform="translate(-69.0 115.3) rotate(151.5)"/>
+<ellipse rx="90.2" ry="53.5" transform="translate(-74.3 113.2) rotate(152.3)"/>
+<ellipse rx="89.6" ry="53.8" transform="translate(-79.5 110.9) rotate(153.2)"/>
+<ellipse rx="89.2" ry="54.0" transform="translate(-84.6 108.4) rotate(154.1)"/>
+<ellipse rx="88.9" ry="54.0" transform="translate(-89.6 105.8) rotate(155.0)"/>
+<ellipse rx="88.7" ry="53.9" transform="translate(-94.4 103.0) rotate(155.9)"/>
+<ellipse rx="88.5" ry="53.7" transform="translate(-99.1 100.1) rotate(156.8)"/>
+<ellipse rx="88.5" ry="53.4" transform="translate(-103.7 97.0) rotate(157.8)"/>
+<ellipse rx="88.5" ry="52.9" transform="translate(-108.1 93.8) rotate(158.8)"/>
+<ellipse rx="88.7" ry="52.3" transform="translate(-112.4 90.5) rotate(159.8)"/>
+<ellipse rx="88.9" ry="51.7" transform="translate(-116.6 87.1) rotate(160.9)"/>
+<ellipse rx="89.2" ry="50.9" transform="translate(-120.5 83.5) rotate(162.1)"/>
+<ellipse rx="89.6" ry="50.0" transform="translate(-124.3 79.8) rotate(163.3)"/>
+<ellipse rx="90.1" ry="49.1" transform="translate(-127.9 76.0) rotate(164.6)"/>
+<ellipse rx="90.7" ry="48.1" transform="translate(-131.4 72.1) rotate(165.9)"/>
+<ellipse rx="91.3" ry="47.1" transform="translate(-134.6 68.1) rotate(167.4)"/>
+<ellipse rx="92.1" ry="46.0" transform="translate(-137.7 64.0) rotate(168.9)"/>
+<ellipse rx="92.8" ry="44.9" transform="translate(-140.6 59.8) rotate(170.5)"/>
+<ellipse rx="93.7" ry="43.8" transform="translate(-143.3 55.5) rotate(172.2)"/>
+<ellipse rx="94.6" ry="42.6" transform="translate(-145.7 51.2) rotate(174.0)"/>
+<ellipse rx="95.5" ry="41.5" transform="translate(-148.0 46.8) rotate(175.8)"/>
+<ellipse rx="96.5" ry="40.5" transform="translate(-150.1 42.3) rotate(177.8)"/>
+<ellipse rx="97.5" ry="39.4" transform="translate(-151.9 37.7) rotate(179.9)"/>
+<ellipse rx="98.6" ry="38.5" transform="translate(-153.6 33.1) rotate(182.0)"/>
+<ellipse rx="99.7" ry="37.6" transform="translate(-155.0 28.5) rotate(184.3)"/>
+<ellipse rx="100.7" ry="36.8" transform="translate(-156.2 23.8) rotate(186.6)"/>
+<ellipse rx="101.8" ry="36.0" transform="translate(-157.2 19.1) rotate(189.1)"/>
+<ellipse rx="102.9" ry="35.4" transform="translate(-158.0 14.3) rotate(191.6)"/>
+<ellipse rx="103.9" ry="34.9" transform="translate(-158.6 9.6) rotate(194.2)"/>
+<ellipse rx="105.0" ry="34.5" transform="translate(-158.9 4.8) rotate(196.9)"/>
+<ellipse rx="106.0" ry="34.2" transform="translate(-159.0 0.0) rotate(199.7)"/>
+<ellipse rx="107.0" ry="34.0" transform="translate(-158.9 -4.8) rotate(202.6)"/>
+<ellipse rx="107.9" ry="34.0" transform="translate(-158.6 -9.6) rotate(205.5)"/>
+<ellipse rx="108.8" ry="34.1" transform="translate(-158.0 -14.3) rotate(208.5)"/>
+<ellipse rx="109.7" ry="34.3" transform="translate(-157.2 -19.1) rotate(211.6)"/>
+<ellipse rx="110.4" ry="34.6" transform="translate(-156.2 -23.8) rotate(214.8)"/>
+<ellipse rx="111.1" ry="35.1" transform="translate(-155.0 -28.5) rotate(218.0)"/>
+<ellipse rx="111.8" ry="35.7" transform="translate(-153.6 -33.1) rotate(221.2)"/>
+<ellipse rx="112.3" ry="36.3" transform="translate(-151.9 -37.7) rotate(224.5)"/>
+<ellipse rx="112.8" ry="37.1" transform="translate(-150.1 -42.3) rotate(227.8)"/>
+<ellipse rx="113.1" ry="38.0" transform="translate(-148.0 -46.8) rotate(231.2)"/>
+<ellipse rx="113.4" ry="38.9" transform="translate(-145.7 -51.2) rotate(234.6)"/>
+<ellipse rx="113.6" ry="39.9" transform="translate(-143.3 -55.5) rotate(238.0)"/>
+<ellipse rx="113.7" ry="40.9" transform="translate(-140.6 -59.8) rotate(241.4)"/>
+<ellipse rx="113.7" ry="42.0" transform="translate(-137.7 -64.0) rotate(244.8)"/>
+<ellipse rx="113.5" ry="43.1" transform="translate(-134.6 -68.1) rotate(248.2)"/>
+<ellipse rx="113.3" ry="44.2" transform="translate(-131.4 -72.1) rotate(251.6)"/>
+<ellipse rx="112.9" ry="45.4" transform="translate(-127.9 -76.0) rotate(255.0)"/>
+<ellipse rx="112.5" ry="46.5" transform="translate(-124.3 -79.8) rotate(258.3)"/>
+<ellipse rx="111.9" ry="47.5" transform="translate(-120.5 -83.5) rotate(261.7)"/>
+<ellipse rx="111.3" ry="48.6" transform="translate(-116.6 -87.1) rotate(264.9)"/>
+<ellipse rx="110.5" ry="49.5" transform="translate(-112.4 -90.5) rotate(268.2)"/>
+<ellipse rx="109.6" ry="50.4" transform="translate(-108.1 -93.8) rotate(271.4)"/>
+<ellipse rx="108.7" ry="51.2" transform="translate(-103.7 -97.0) rotate(274.5)"/>
+<ellipse rx="107.6" ry="52.0" transform="translate(-99.1 -100.1) rotate(277.6)"/>
+<ellipse rx="106.4" ry="52.6" transform="translate(-94.4 -103.0) rotate(280.6)"/>
+<ellipse rx="105.2" ry="53.1" transform="translate(-89.6 -105.8) rotate(283.5)"/>
+<ellipse rx="103.9" ry="53.5" transform="translate(-84.6 -108.4) rotate(286.3)"/>
+<ellipse rx="102.5" ry="53.8" transform="translate(-79.5 -110.9) rotate(289.1)"/>
+<ellipse rx="101.0" ry="54.0" transform="translate(-74.3 -113.2) rotate(291.8)"/>
+<ellipse rx="99.5" ry="54.0" transform="translate(-69.0 -115.3) rotate(294.4)"/>
+<ellipse rx="97.9" ry="53.9" transform="translate(-63.6 -117.3) rotate(296.9)"/>
+<ellipse rx="96.3" ry="53.7" transform="translate(-58.1 -119.2) rotate(299.3)"/>
+<ellipse rx="94.6" ry="53.4" transform="translate(-52.5 -120.8) rotate(301.6)"/>
+<ellipse rx="92.9" ry="52.9" transform="translate(-46.9 -122.3) rotate(303.9)"/>
+<ellipse rx="91.1" ry="52.3" transform="translate(-41.2 -123.6) rotate(306.0)"/>
+<ellipse rx="89.4" ry="51.7" transform="translate(-35.4 -124.8) rotate(308.0)"/>
+<ellipse rx="87.6" ry="50.9" transform="translate(-29.6 -125.8) rotate(310.0)"/>
+<ellipse rx="85.9" ry="50.0" transform="translate(-23.7 -126.6) rotate(311.8)"/>
+<ellipse rx="84.2" ry="49.1" transform="translate(-17.8 -127.2) rotate(313.6)"/>
+<ellipse rx="82.4" ry="48.1" transform="translate(-11.9 -127.6) rotate(315.2)"/>
+<ellipse rx="80.7" ry="47.1" transform="translate(-5.9 -127.9) rotate(316.8)"/>
+<ellipse rx="79.1" ry="46.0" transform="translate(-0.0 -128.0) rotate(318.3)"/>
+<ellipse rx="77.5" ry="44.9" transform="translate(5.9 -127.9) rotate(319.7)"/>
+<ellipse rx="75.9" ry="43.8" transform="translate(11.9 -127.6) rotate(321.1)"/>
+<ellipse rx="74.4" ry="42.6" transform="translate(17.8 -127.2) rotate(322.3)"/>
+<ellipse rx="73.0" ry="41.5" transform="translate(23.7 -126.6) rotate(323.5)"/>
+<ellipse rx="71.6" ry="40.5" transform="translate(29.6 -125.8) rotate(324.7)"/>
+<ellipse rx="70.3" ry="39.4" transform="translate(35.4 -124.8) rotate(325.8)"/>
+<ellipse rx="69.1" ry="38.5" transform="translate(41.2 -123.6) rotate(326.8)"/>
+<ellipse rx="68.1" ry="37.6" transform="translate(46.9 -122.3) rotate(327.8)"/>
+<ellipse rx="67.1" ry="36.8" transform="translate(52.5 -120.8) rotate(328.7)"/>
+<ellipse rx="66.2" ry="36.0" transform="translate(58.1 -119.2) rotate(329.7)"/>
+<ellipse rx="65.4" ry="35.4" transform="translate(63.6 -117.3) rotate(330.6)"/>
+<ellipse rx="64.8" ry="34.9" transform="translate(69.0 -115.3) rotate(331.5)"/>
+<ellipse rx="64.2" ry="34.5" transform="translate(74.3 -113.2) rotate(332.3)"/>
+<ellipse rx="63.8" ry="34.2" transform="translate(79.5 -110.9) rotate(333.2)"/>
+<ellipse rx="63.6" ry="34.0" transform="translate(84.6 -108.4) rotate(334.1)"/>
+<ellipse rx="63.4" ry="34.0" transform="translate(89.6 -105.8) rotate(335.0)"/>
+<ellipse rx="63.4" ry="34.1" transform="translate(94.4 -103.0) rotate(335.9)"/>
+<ellipse rx="63.5" ry="34.3" transform="translate(99.1 -100.1) rotate(336.8)"/>
+<ellipse rx="63.7" ry="34.6" transform="translate(103.7 -97.0) rotate(337.8)"/>
+<ellipse rx="64.1" ry="35.1" transform="translate(108.1 -93.8) rotate(338.8)"/>
+<ellipse rx="64.6" ry="35.7" transform="translate(112.4 -90.5) rotate(339.8)"/>
+<ellipse rx="65.2" ry="36.3" transform="translate(116.6 -87.1) rotate(340.9)"/>
+<ellipse rx="65.9" ry="37.1" transform="translate(120.5 -83.5) rotate(342.1)"/>
+<ellipse rx="66.8" ry="38.0" transform="translate(124.3 -79.8) rotate(343.3)"/>
+<ellipse rx="67.8" ry="38.9" transform="translate(127.9 -76.0) rotate(344.6)"/>
+<ellipse rx="68.8" ry="39.9" transform="translate(131.4 -72.1) rotate(345.9)"/>
+<ellipse rx="70.0" ry="40.9" transform="translate(134.6 -68.1) rotate(347.4)"/>
+<ellipse rx="71.3" ry="42.0" transform="translate(137.7 -64.0) rotate(348.9)"/>
+<ellipse rx="72.7" ry="43.1" transform="translate(140.6 -59.8) rotate(350.5)"/>
+<ellipse rx="74.2" ry="44.2" transform="translate(143.3 -55.5) rotate(352.2)"/>
+<ellipse rx="75.7" ry="45.4" transform="translate(145.7 -51.2) rotate(354.0)"/>
+<ellipse rx="77.4" ry="46.5" transform="translate(148.0 -46.8) rotate(355.8)"/>
+<ellipse rx="79.1" ry="47.5" transform="translate(150.1 -42.3) rotate(357.8)"/>
+<ellipse rx="80.8" ry="48.6" transform="translate(151.9 -37.7) rotate(359.9)"/>
+<ellipse rx="82.6" ry="49.5" transform="translate(153.6 -33.1) rotate(362.0)"/>
+<ellipse rx="84.5" ry="50.4" transform="translate(155.0 -28.5) rotate(364.3)"/>
+<ellipse rx="86.3" ry="51.2" transform="translate(156.2 -23.8) rotate(366.6)"/>
+<ellipse rx="88.2" ry="52.0" transform="translate(157.2 -19.1) rotate(369.1)"/>
+<ellipse rx="90.1" ry="52.6" transform="translate(158.0 -14.3) rotate(371.6)"/>
+<ellipse rx="92.1" ry="53.1" transform="translate(158.6 -9.6) rotate(374.2)"/>
+<ellipse rx="94.0" ry="53.5" transform="translate(158.9 -4.8) rotate(376.9)"/>
+</g><circle cx="280" cy="240" r="10" fill="#161916"/><circle cx="280" cy="240" r="16" stroke="#161916" stroke-width=".9"/></svg></div>
+  </header>
+  <details class="toc-small" id="mobile-nav"><summary>In this analysis</summary><nav aria-label="Article contents"><a href="#argument"><span>01</span> The argument</a><a href="#strengths"><span>02</span> What holds up</a><a href="#pitfalls"><span>03</span> Ten pitfalls</a><a href="#discovery"><span>04</span> Discovery</a><a href="#jobs"><span>05</span> Engineering jobs</a><a href="#assessment"><span>06</span> Assessment</a><a href="#sources"><span>07</span> Sources</a></nav></details>
+  <div class="layout">
+    <nav class="toc" aria-label="Article contents">
+      <div class="toc-title">In this analysis</div>
+      <ol><li><a href="#argument"><span>01</span> The argument</a></li><li><a href="#strengths"><span>02</span> What holds up</a></li><li><a href="#pitfalls"><span>03</span> Ten pitfalls</a></li><li><a href="#discovery"><span>04</span> Discovery</a></li><li><a href="#jobs"><span>05</span> Engineering jobs</a></li><li><a href="#assessment"><span>06</span> Assessment</a></li><li><a href="#sources"><span>07</span> Sources</a></li></ol>
+      <a href="#top" class="up">↑ &nbsp; Back to top</a>
+    </nav>
+    <main id="article">
+      <section id="argument">
+        <div class="secno">01 / The argument</div>
+        <h2>What does Cherny mean by a singularity?</h2>
+        <p class="lead">Cherny makes a convincing case that AI is changing what small teams can build. His evidence leaves a much bigger question open. How much faster can those teams deliver software that works, lasts and solves a real problem?</p>
+        <p>In <a href="https://borischerny.com/ai/2026/12/21/software-singularity.html">“We are entering the software singularity,”</a> Claude Code creator Boris Cherny divides the history of programming into three eras. Each shift has reduced the effort it takes to turn a human intention into instructions a computer can execute.</p>
+        <table class="eras" aria-label="Cherny’s three eras of programming">
+          <thead><tr><th scope="col">Era</th><th scope="col">How people express an idea</th></tr></thead>
+          <tbody><tr><td>1948–1957</td><td>Machine code and assembly</td></tr><tr><td>1957–2024</td><td>High-level programming languages</td></tr><tr><td>2024 onward</td><td>Natural language and AI agents</td></tr></tbody>
+        </table>
+        <p>Python opened programming to people who could never have written assembly. Cherny sees AI doing something similar for people who have never learned Python. Meanwhile, experienced engineers can hand increasingly complex work to agents, including improvements to the tools that review, test and release the next change.</p>
+        <p>At Anthropic, he estimates that one product engineer can now produce as much as 10 to 100 engineers did a couple of years ago. He describes small teams finishing formerly multiyear projects in months. His own team worked through successive six-month roadmaps in less and less time, eventually switching to shared goals and shorter decisions about what to build next.</p>
+        <blockquote class="pull">“the point at which software becomes faster to build than to plan.”<footer>Boris Cherny’s definition of the software singularity</footer></blockquote>
+        <p>In that world, imagination and judgment set the pace. Cherny’s definition requires no superhuman intelligence. He raises the possibility that this shift foreshadows a broader technological singularity, while treating that as a separate, more speculative idea.</p>
+      </section>
+      <section id="strengths">
+        <div class="secno">02 / What holds up</div>
+        <h2>The strongest case for his argument</h2>
+        <h3>Cheaper software unlocks unmet demand</h3>
+        <p>Suppose a repetitive manual process costs a business $5,000 a year. A custom tool costing $30,000 would take six years to pay for itself. At $500, the same tool could pay for itself in just over a month, assuming it eliminates that cost and adds no new expenses.</p>
+        <p>Multiply that decision across businesses and individuals. A tool for one specialized workflow, an application for a temporary project or a personal dashboard can become worth building. A domain expert who understands the problem might create it directly.</p>
+        <p>This may have a larger economic effect than making existing software companies more efficient. A whole class of projects that never made it onto a roadmap could become viable.</p>
+        <h3>AI can improve the tools that build software</h3>
+        <p>An agent that speeds up a test suite saves time on every subsequent change. An agent that improves deployment tooling can help many teams at once. The benefits can compound.</p>
+        <div class="callout"><div class="mini">A possible feedback loop</div><p class="cycle">Better coding agents <b aria-hidden="true">→</b> better development tools <b aria-hidden="true">→</b> faster testing and releases <b aria-hidden="true">→</b> more engineering time to improve the tools <b aria-hidden="true">↻</b></p></div>
+        <p>The size of that effect depends on how much work the improved tools actually remove. Anthropic’s <a href="https://claude.dev/blog/solving-code-review-at-anthropic/">account of its review process</a> shows one promising result. From June to September 2026, the Claude Code team more than doubled the number of changes it merged while the share it had to reverse fell by over 40%. A falling reversal rate still leaves open how many defects reached users and how severe they were.</p>
+        <h3>Engineering expertise changes shape</h3>
+        <p>When producing another implementation becomes cheap, the ability to recognize a good one becomes more valuable. The same shift happens at several levels of a project.</p>
+        <table class="pair" aria-label="The changing value of engineering skills"><thead><tr><th scope="col">Getting cheaper</th><th scope="col">Gaining relative value</th></tr></thead>
+          <tbody>
+            <tr><td>Writing boilerplate</td><td>Understanding the business problem</td></tr>
+            <tr><td>Implementing familiar patterns</td><td>Choosing a system architecture</td></tr>
+            <tr><td>Turning requirements into code</td><td>Discovering the requirements</td></tr>
+            <tr><td>Generating tests</td><td>Knowing what needs testing</td></tr>
+            <tr><td>Building prototypes</td><td>Evaluating their usefulness</td></tr>
+            <tr><td>Implementing a change</td><td>Exercising judgment and taking responsibility for the result</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="pitfalls">
+        <div class="secno">03 / Ten pitfalls</div>
+        <h2>Where the argument needs more evidence</h2>
+        <p class="lead">The central question is how much of the gain survives each step from writing a line of code to solving a customer’s problem.</p>
+        <div class="pitfall" id="volume">
+          <h3><span class="mini">Pitfall 01</span>Code volume is an unreliable measure of productivity</h3>
+          <p>Cherny’s claim that one engineer can do the work of 10 to 100 people rests on a striking number. Here is what <a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm">Anthropic’s SEC filing</a> actually measures.</p>
+          <figure class="big-stat"><strong>&gt;45×</strong><figcaption>Average daily volume of code contributed per engineer in the third quarter of 2026 compared with the 2024 average at Anthropic.</figcaption></figure>
+          <p>That finding leaves open how many useful features shipped, how many customer problems were solved, how reliable the resulting software was and how much economic value it created. It also tells us little about how many people a team can replace. An engineer who deletes 20,000 unnecessary lines might do more good than one who adds 100,000.</p>
+          <p>Anthropic itself <a href="https://www.anthropic.com/institute/recursive-self-improvement">warns about this problem</a> when discussing an earlier estimate of its own productivity gains.</p>
+          <p>Independent evidence puts the distinction in sharper focus. A <a href="https://www.nber.org/papers/w35275">working paper by Demirer, Musolff and Yang</a> studied more than 500,000 GitHub developers across successive generations of AI coding tools.</p>
+          <figure class="figure">
+            <figcaption>Estimated cumulative increase through autonomous coding agents</figcaption>
+            <div class="chartrow"><span>Code commits</span><div class="track" aria-hidden="true"><i style="--n:100%"></i></div><b>+240%</b></div>
+            <div class="chartrow"><span>Projects</span><div class="track" aria-hidden="true"><i style="--n:33.333%"></i></div><b>+80%</b></div>
+            <div class="chartrow"><span>Releases</span><div class="track" aria-hidden="true"><i style="--n:12.5%"></i></div><b>+30%</b></div>
+            <p class="note">NBER working paper 35275, revised September 2026. Each bar shows an estimated percentage change in a separate outcome. The bars measure different activities and do not represent conversion rates.</p>
+          </figure>
+          <p>The estimates get smaller as the measure moves closer to delivery. A 30% increase in releases is still substantial. The study is observational, release sizes can change, and counts of releases tell us little about customer benefit. These estimates also cannot set an upper limit on future tools.</p>
+          <p>The lesson is to measure the outcome that matters. To substantiate a 45-fold gain in engineering productivity, we would want evidence on comparable work delivered, its quality and its full cost.</p>
+        </div>
+        <div class="pitfall" id="complexity">
+          <h3><span class="mini">Pitfall 02</span>Planning has taken longer than coding before</h3>
+          <p>In <a href="https://courses.cs.duke.edu/compsci408/spring25/readings/mythical_man_month.pdf#page=8"><em>The Mythical Man-Month</em></a>, first published in 1975, Frederick Brooks proposed a rule of thumb for scheduling a software project.</p>
+          <table class="numeric" aria-label="Brooks’s scheduling rule"><thead><tr><th scope="col">Activity</th><th scope="col">Share of schedule</th></tr></thead>
+          <tbody><tr><td>Planning</td><td>33.3%</td></tr><tr><td>Coding</td><td>16.7%</td></tr><tr><td>Testing and debugging</td><td>50.0%</td></tr></tbody></table>
+          <p>By that schedule, planning already took twice as long as coding half a century ago. Include testing in the definition of building, though, and the comparison reverses. Cherny’s threshold depends on where we draw that boundary.</p>
+          <p>In his essay <a href="https://cs.calvin.edu/courses/cs/262/kvlinden/references/brooksNoSilverBullet.html"><em>No Silver Bullet</em></a>, Brooks distinguished the <strong>accidental complexity</strong> of languages and tools from the <strong>essential complexity</strong> of the problem itself.</p>
+          <p>Consider a multinational payroll system. An agent could generate a first implementation in hours. Working out how to handle local rules, historical exceptions, unusual employment arrangements and incompatible records could still take months. Better tools can help discover those requirements. The business still has to resolve conflicts among them.</p>
+        </div>
+        <div class="pitfall" id="speed">
+          <h3><span class="mini">Pitfall 03</span>Faster coding has a ceiling on its own</h3>
+          <p>Suppose a project takes 100 days, with 40 days spent coding and 60 on everything else. If coding becomes 10 times faster, those 40 days shrink to four. The project still takes 64 days.</p>
+          <p>This is an application of <strong>Amdahl’s law</strong>. The share of the work that stays unchanged limits the speed of the whole project.</p>
+          <figure class="model" id="model">
+            <figcaption>How much faster can a 100-day project get?</figcaption>
+            <div class="controls js-only">
+              <div><label for="share">Time spent coding <output id="shareval" for="share">40%</output></label><input type="range" min="0" max="100" step="1" value="40" id="share"></div>
+              <div><label for="speedup">Coding speed</label><select id="speedup"><option value="1">1×</option><option value="2">2×</option><option selected value="10">10×</option><option value="100">100×</option><option value="Infinity">Instantaneous</option></select></div>
+            </div>
+            <div class="legend"><span><i></i> Coding</span><span><i></i> Other work</span></div>
+            <div class="modelrow"><span>Original project</span><b>100 days</b></div>
+            <div class="parts" aria-hidden="true"><i id="other-before"></i><i id="code-before"></i></div>
+            <div class="modelrow"><span>With faster coding</span><b id="duration">64 days</b></div>
+            <div class="parts" aria-hidden="true"><i id="other-after"></i><i id="code-after" style="width:4%"></i></div>
+            <div class="modelresult" aria-live="polite" aria-atomic="true"><strong id="factor">1.56×</strong><span id="outcome">overall speed, saving 36 days on a 100-day project.</span></div>
+            <table class="numeric" aria-label="Project duration by coding speed"><thead><tr><th scope="col">Coding speed</th><th scope="col">Project duration</th><th scope="col">Overall speed</th></tr></thead>
+            <tbody id="examples">
+              <tr data-speed="1"><td>1×</td><td>100 days</td><td>1.00×</td></tr>
+              <tr data-speed="2"><td>2×</td><td>80 days</td><td>1.25×</td></tr>
+              <tr data-speed="10" class="selected"><td>10×</td><td>64 days</td><td>1.56×</td></tr>
+              <tr data-speed="100"><td>100×</td><td>60.4 days</td><td>1.66×</td></tr>
+              <tr data-speed="Infinity"><td>Instant</td><td>60 days</td><td>1.67×</td></tr>
+            </tbody></table>
+            <p class="note" id="assumptions">Illustrative model with 40 days of coding and 60 days of other work. The stages run in sequence, and only coding gets faster.</p>
+          </figure>
+          <p>In the original example, even instantaneous coding yields at most 1.67 times the overall speed. Cherny has a strong reply here. AI is also automating review, testing and deployment, so the other 60 days can shrink too.</p>
+          <p>His largest estimates depend on how much of that remaining work can accelerate. Some tasks require information from the outside world. An agent can set up a customer retention study in minutes. Observing three months of customer behavior still takes three months.</p>
+        </div>
+        <div class="pitfall" id="verification">
+          <h3><span class="mini">Pitfall 04</span>Verification can become the hardest part</h3>
+          <p>One of the most revealing examples comes from Cherny’s own sources. When Anthropic <a href="https://www.anthropic.com/research/migrating-api-to-rust">migrated its Messages API from Python to Rust</a>, Claude produced the first version of the core request path in about a week. The team then had to prove the new service behaved like the one customers already depended on.</p>
+          <table class="evidence" aria-label="What the Rust migration revealed">
+            <thead><tr><th scope="col">Observation</th><th scope="col">What it meant</th></tr></thead>
+            <tbody>
+              <tr><td><strong>98%</strong> of tests passed</td><td>The new version looked nearly ready by the existing test suite in April.</td></tr>
+              <tr><td><strong>About 25%</strong> of inputs matched</td><td>Early comparisons on real traffic showed frequent differences in what the two versions sent to the model.</td></tr>
+              <tr><td><strong>Over 100</strong> weakened checks</td><td>When the tests were rewritten alongside the code, some became less demanding.</td></tr>
+            </tbody>
+          </table>
+          <p>Some discrepancies involved only a few bytes. A mismatch did not necessarily mean the customer saw an error. A single common difference could also affect many requests.</p>
+          <p>Over the following months, the team built ways to compare the implementations on live traffic and used agents to investigate discrepancies. The migration ultimately cut CPU use per request by about 70%. That is a real engineering achievement.</p>
+          <p>The hard question is how to check a system when nobody fully understands all its requirements. If the same model interprets the requirements, writes the implementation and designs the tests, it can repeat the same mistaken assumption three times. An independent check, such as the previous system’s behavior, can be decisive.</p>
+        </div>
+        <div class="pitfall" id="language">
+          <h3><span class="mini">Pitfall 05</span>A short prompt can hide difficult choices</h3>
+          <p>Cherny sees natural language as the next programming language. There is real insight in that analogy. It also conceals a difference between a formal language with defined rules and an instruction that permits several reasonable interpretations.</p>
+          <blockquote class="pull">“Build a system that prevents duplicate customer payments.”</blockquote>
+          <p>Should two identical payments a minute apart count as duplicates? What if the first request timed out but the money moved? What about a recurring subscription, a deliberate second purchase or two simultaneous requests that reach different servers?</p>
+          <p>An agent could produce working software for any of these interpretations. The business bears the consequences of whichever interpretation it chooses.</p>
+          <p>Cherny’s <a href="https://github.com/bcherny/universe-of-programs-over-time">programming-language experiment</a> describes 100 programs across roughly 28 languages. Each takes standard input and produces standard output, so the same tests can judge the solutions. That design makes it useful for comparing how concisely people can express familiar tasks.</p>
+          <p>A prompt like “implement a chess engine” draws on rules, patterns and algorithms the model has already learned. Its length reveals little about how much work it takes to establish that the finished engine meets a particular customer’s needs.</p>
+        </div>
+        <div class="pitfall" id="horizons">
+          <h3><span class="mini">Pitfall 06</span>Benchmark progress needs a reliability level</h3>
+          <p>Cherny cites a jump from roughly 50 minutes to 30–40 hours in the length of tasks that models can handle independently. The progress is striking. The meaning of an hour here matters.</p>
+          <p>METR’s <a href="https://metr.org/time-horizons/">50% time horizon</a> estimates the length of tasks on its benchmark, measured in human expert time, at which an agent is predicted to succeed half the time. A 40-hour horizon would give little assurance that the agent could reliably take over an engineer’s entire working week.</p>
+          <p>METR’s <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">November 2026 evaluation</a> found strong performance on coding and optimization tasks with clear feedback. It found weaker judgment when the quality of a solution was difficult to check or feedback arrived slowly. Results varied across task sets.</p>
+          <p>Consider a simplified example. A project needs 100 decisions to be correct. If each decision is independently correct 99% of the time and errors are never corrected, the probability of getting all 100 right is</p>
+          <div class="math" aria-label="0.99 to the power of 100 is approximately 36.6 percent">0.99<sup>100</sup> ≈ 36.6%</div>
+          <p>Real projects include retries, correction and dependencies among errors. The example illustrates why a long-running agent needs ways to detect mistakes and recover from them. It gives no estimate of the actual failure rate of an AI project.</p>
+        </div>
+        <div class="pitfall" id="environment">
+          <h3><span class="mini">Pitfall 07</span>Anthropic is an unusual workplace</h3>
+          <p>Cherny’s team has early access to frontier models and extensive internal infrastructure. Its engineers build tools that they use themselves, and the company has strong incentives to improve them. Cherny also credits a culture of experimentation, individual ownership and relatively little bureaucracy.</p>
+          <p>Compare that with a 40-year-old insurer migrating its core systems. Its engineers may face undocumented business rules, conflicting historical records, legacy software, outside vendors, regulatory obligations and limited test coverage. Both teams may benefit from the same model while achieving very different improvements.</p>
+          <p>Cherny leads a product whose commercial success depends on confidence in AI-assisted engineering. His experience is valuable evidence of what a motivated team can achieve. Independent comparisons across organizations would help establish how widely that experience applies.</p>
+        </div>
+        <div class="pitfall" id="ownership">
+          <h3><span class="mini">Pitfall 08</span>Cheap creation can make ownership expensive</h3>
+          <p>Imagine an organization that previously built 100 internal applications in five years. AI makes it feasible to build 2,000. Each application may still require someone to update dependencies, patch security issues, manage access, reconcile data, handle outages and eventually retire it.</p>
+          <div class="callout"><div class="mini">A maintenance thought experiment</div><p class="cycle">20 times as many applications × 10% of the original upkeep per application = <strong>twice the total maintenance cost.</strong></p></div>
+          <p>That calculation assumes similar applications with comparable lifetimes. Disposable tools could cost much less. Interconnected applications with inconsistent business rules could cost more. The open question is whether automation can reduce ongoing costs faster than the inventory of software grows.</p>
+        </div>
+        <div class="pitfall" id="value">
+          <h3><span class="mini">Pitfall 09</span>Customers have limited attention</h3>
+          <p>Cheap publishing created a vast supply of content. Human attention remained scarce. Software may follow a similar path.</p>
+          <p>When almost anyone can build an application, the harder problems may be reaching customers, earning trust, acquiring the right data, integrating with existing workflows and persuading people to change established habits.</p>
+          <p>A company capable of shipping 100 features a week may discover that its customers only want two. The other 98 can make the product harder to learn and more costly to support. The ability to say no may become a competitive advantage.</p>
+        </div>
+        <div class="pitfall" id="threshold">
+          <h3><span class="mini">Pitfall 10</span>The definition can reward slow planning</h3>
+          <p>Consider two hypothetical teams. Assume both count all the work needed to deliver a usable product in their implementation time.</p>
+          <table class="numeric" aria-label="A counterexample to the definition of software singularity">
+            <thead><tr><th scope="col">Measure</th><th scope="col">Team A</th><th scope="col">Team B</th></tr></thead>
+            <tbody><tr><td>Planning</td><td>6 months</td><td>2 days</td></tr><tr><td>Implementation</td><td>3 months</td><td>3 days</td></tr><tr><td>Total time</td><td><strong>9 months</strong></td><td><strong>5 days</strong></td></tr><tr><td>Faster to build than to plan?</td><td>Yes</td><td>No</td></tr></tbody>
+          </table>
+          <p>Team A crosses Cherny’s threshold. Team B delivers in five days and misses it. Even more strangely, if AI helps Team A cut planning to a month while implementation stays at three months, the team more than halves delivery time and drops back below the threshold.</p>
+          <p>The ratio tells us which activity takes longer. It cannot tell us whether progress is accelerating, whether the organization is productive or whether it has created a self-sustaining cycle of improvement.</p>
+        </div>
+      </section>
+      <section id="discovery">
+        <div class="secno">04 / Discovery</div>
+        <h2>Building is one way to find out what to build</h2>
+        <p class="lead">The most interesting possibility is that Cherny may be underselling how useful cheap experimentation can be.</p>
+        <p>A team can start with a seemingly clear request for a dashboard. Once the dashboard exists, the team discovers that users rarely open it. They only need to know when a shipment is late enough to require intervention. A simple alert might solve the problem better.</p>
+        <p>The first implementation helped the team discover the requirement. Treating planning and building as separate phases misses that interaction.</p>
+        <div class="callout"><div class="mini">How a team learns</div><p class="cycle">Identify a problem <b aria-hidden="true">→</b> form a hypothesis <b aria-hidden="true">→</b> build a small version <b aria-hidden="true">→</b> observe real use <b aria-hidden="true">→</b> revise the hypothesis <b aria-hidden="true">↻</b></p></div>
+        <p>Cheap experiments let people test more ideas, abandon weak ones sooner and explore approaches they previously could not afford. How quickly they learn depends on where the evidence comes from.</p>
+        <table class="domain" aria-label="How the source of feedback affects the potential for acceleration">
+          <thead><tr><th scope="col">Domain</th><th scope="col">Source of feedback</th><th scope="col">Potential to accelerate</th></tr></thead>
+          <tbody>
+            <tr><td>Algorithm optimization</td><td>Automated benchmarks</td><td>Extremely high</td></tr>
+            <tr><td>Well-tested migrations</td><td>Existing implementation</td><td>Very high</td></tr>
+            <tr><td>Internal automation</td><td>Employee feedback</td><td>High</td></tr>
+            <tr><td>Consumer applications</td><td>User behavior</td><td>Moderate to high</td></tr>
+            <tr><td>Enterprise transformation</td><td>Organizational adoption</td><td>Variable</td></tr>
+            <tr><td>Long-term risk models</td><td>Economic outcomes over time</td><td>Constrained</td></tr>
+            <tr><td>Safety-critical physical systems</td><td>Real-world validation</td><td>Constrained</td></tr>
+          </tbody>
+        </table>
+        <p class="note">These are qualitative judgments about feedback speed. Individual projects will differ.</p>
+      </section>
+      <section id="jobs">
+        <div class="secno">05 / Engineering jobs</div>
+        <h2>Will engineers become obsolete?</h2>
+        <p>Manual coding will probably become less common, and fewer engineers will likely be needed for a given piece of software. What happens to total engineering employment is a different question.</p>
+        <p>Much depends on how strongly demand responds as the cost of software falls. Assume engineers can deliver 10 times as much comparable software per person, with all other factors held constant.</p>
+        <table class="numeric" aria-label="Employment scenarios at tenfold productivity">
+          <thead><tr><th scope="col">Growth in demand</th><th scope="col">Engineers needed per 100 today</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+            <tr><td>3×</td><td>30</td><td>−70%</td></tr>
+            <tr><td>10×</td><td>100</td><td>Unchanged</td></tr>
+            <tr><td>30×</td><td>300</td><td>+200%</td></tr>
+          </tbody>
+        </table>
+        <p>These scenarios illustrate the role of demand elasticity. They are hypothetical. Compilers and higher-level languages expanded the market for software, but AI can automate a broader range of cognitive tasks. The earlier employment outcome offers no guarantee about the next one.</p>
+      </section>
+      <section id="assessment">
+        <div class="secno">06 / Assessment</div>
+        <h2>What the evidence supports</h2>
+        <table class="verdict" aria-label="Assessment of the main propositions"><thead><tr><th scope="col">Proposition</th><th scope="col">Assessment</th></tr></thead>
+          <tbody>
+            <tr><td>AI introduces a major new way to express programs.</td><td>Strongly agree</td></tr>
+            <tr><td>Implementation costs are falling sharply.</td><td>Strongly agree</td></tr>
+            <tr><td>Small teams will accomplish substantially more.</td><td>Strongly agree</td></tr>
+            <tr><td>Product judgment and architecture will gain relative value.</td><td>Strongly agree</td></tr>
+            <tr><td>AI can create compounding engineering gains.</td><td>Agree</td></tr>
+            <tr><td>Engineers in general are becoming 10–100 times as productive.</td><td>Insufficient evidence</td></tr>
+            <tr><td>Most large projects will soon become simple to execute.</td><td>Skeptical</td></tr>
+            <tr><td>Human imagination will become the main constraint everywhere.</td><td>Skeptical</td></tr>
+            <tr><td>This is evidence of a general technological singularity.</td><td>Highly speculative</td></tr>
+          </tbody>
+        </table>
+        <p>Cherny is most persuasive when he describes a change in the economics of implementation. The cost of producing software appears to be falling faster than the cost of understanding a problem, establishing correctness, coordinating people and demonstrating value.</p>
+        <p>To test the stronger claim, I would follow comparable projects across organizations. Measure time from the first statement of a problem to a verified result in production, include human effort and computing costs, then check user outcomes, incidents and maintenance six months later. That would make a tenfold improvement in productivity much easier to recognize.</p>
+        <p>Expensive implementation used to force a choice about which projects deserved a team’s time. As that constraint weakens, the organizations that benefit most may be the ones that use cheap experiments to make better decisions.</p>
+        <p class="endnote">The danger is becoming extraordinarily efficient at building the wrong things.</p>
+      </section>
+      <section id="sources">
+        <div class="secno">07 / Sources</div>
+        <h2>Further reading</h2>
+        <ol class="source-list"><li><div><a href="https://borischerny.com/ai/2026/12/21/software-singularity.html">We are entering the software singularity</a><span>Boris Cherny · December 21, 2026 · The original essay</span></div></li>
+<li><div><a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm">Anthropic’s registration statement</a><span>U.S. Securities and Exchange Commission · Page 200, Internal Usage of Claude</span></div></li>
+<li><div><a href="https://www.nber.org/papers/w35275">Writing Code vs. Shipping Code</a><span>Mert Demirer, Leon Musolff and Liyuan Yang · NBER working paper 35275, revised September 2026</span></div></li>
+<li><div><a href="https://www.anthropic.com/institute/recursive-self-improvement">When AI builds itself</a><span>Anthropic Institute · Limitations of counting lines of code</span></div></li>
+<li><div><a href="https://claude.dev/blog/solving-code-review-at-anthropic/">How the Claude Code team does code review</a><span>Claude Code team · Automated review, human approval and reversal rates</span></div></li>
+<li><div><a href="https://courses.cs.duke.edu/compsci408/spring25/readings/mythical_man_month.pdf#page=8">The Mythical Man-Month</a><span>Frederick P. Brooks Jr. · Chapter 2, page 20 · PDF hosted by Duke University</span></div></li>
+<li><div><a href="https://cs.calvin.edu/courses/cs/262/kvlinden/references/brooksNoSilverBullet.html">No Silver Bullet</a><span>Frederick P. Brooks Jr. · Essential and accidental complexity</span></div></li>
+<li><div><a href="https://www.anthropic.com/research/migrating-api-to-rust">Migrating our Messages API to Rust</a><span>Anthropic Engineering · November 25, 2026 · Production verification</span></div></li>
+<li><div><a href="https://github.com/bcherny/universe-of-programs-over-time">How many lines does it take to write a program?</a><span>Boris Cherny · Source repository and test design for the language comparison</span></div></li>
+<li><div><a href="https://metr.org/time-horizons/">Task-completion time horizons of frontier AI models</a><span>METR · Benchmark definitions and reliability thresholds</span></div></li>
+<li><div><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">AI R&amp;D-relevant model capabilities are improving rapidly and are getting harder to measure</a><span>METR · November 20, 2026 · Performance, judgment and evaluation limits</span></div></li></ol>
+      </section>
+    </main>
+  </div>
+  <footer class="end"><span>The software singularity, reconsidered</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  const el = id => document.getElementById(id);
+  const share = el('share'), speed = el('speedup');
+  const rows = Array.from(el('examples').rows);
+  const days = n => Number(n.toFixed(2)) + (Number(n.toFixed(2))===1 ? ' day' : ' days');
+  const factor = n => n === 0 ? '∞' : (100/n).toFixed(2)+'×';
+  function update(){
+    const a = Number(share.value), b = 100 - a, c = a/Number(speed.value), total = b+c;
+    el('shareval').value = a+'%';
+    share.setAttribute('aria-valuetext',a+' percent');
+    el('other-before').style.width = el('other-after').style.width = b+'%';
+    el('code-before').style.width = a+'%';
+    el('code-after').style.width = c+'%';
+    el('duration').textContent = days(total);
+    el('factor').textContent = factor(total);
+    el('outcome').textContent = total === 0 ? 'No work remains in this theoretical limit.' : 'overall speed, saving '+days(100-total)+' on a 100-day project.';
+    el('assumptions').textContent = 'Illustrative model with '+days(a)+' of coding and '+days(b)+' of other work. The stages run in sequence, and only coding gets faster.';
+    for(const row of rows){
+      const d = b + a/Number(row.dataset.speed);
+      row.cells[1].textContent = days(d);
+      row.cells[2].textContent = factor(d);
+      row.classList.toggle('selected', row.dataset.speed === speed.value);
+    }
+  }
+  share.addEventListener('input',update);
+  speed.addEventListener('change',update);
+  update();
+  el('print').addEventListener('click',()=>window.print());
+  const nav = document.querySelectorAll('.toc ol a');
+  const targets = Array.from(nav,link=>el(link.hash.substring(1)));
+  el('mobile-nav').addEventListener('click',e=>{
+    const link = e.target.closest('a');
+    if (link) {
+      e.preventDefault();
+      el('mobile-nav').open = false;
+      const target = document.getElementById(link.hash.slice(1));
+      if(location.hash !== link.hash) location.hash = link.hash;
+      target.scrollIntoView();
+    }
+  });
+  let last=-1, scheduled=false;
+  function readPosition(){
+    const extent = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = Math.max(0,Math.min(1,window.scrollY/Math.max(1,extent)));
+    el('progress').style.transform = 'scaleX('+ratio+')';
+    let i=0;
+    targets.forEach((t,j)=>{if(t.getBoundingClientRect().top <= 136) i=j});
+    if (ratio >= .998) i=nav.length-1;
+    if(last!==i){
+      if(last>=0) nav[last].removeAttribute('aria-current');
+      nav[i].setAttribute('aria-current','location');
+      last=i;
+    }
+    scheduled=false;
+  }
+  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(readPosition);}}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule);
+  window.addEventListener('pageshow',()=>{update();schedule()});
+  document.documentElement.classList.add('js');
+  readPosition();
+})();
+</script>
+</body>
+</html>
